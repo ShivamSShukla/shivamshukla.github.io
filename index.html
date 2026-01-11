@@ -1,0 +1,713 @@
+import React, { useState } from 'react';
+import { FileText, Code, Folder, ChevronRight, ChevronDown } from 'lucide-react';
+
+const NetflixPortfolioGuide = () => {
+  const [expandedFolders, setExpandedFolders] = useState({
+    src: true,
+    content: false,
+    static: false,
+    components: false,
+    styles: false
+  });
+
+  const toggleFolder = (folder) => {
+    setExpandedFolders(prev => ({
+      ...prev,
+      [folder]: !prev[folder]
+    }));
+  };
+
+  const fileStructure = [
+    {
+      name: 'content',
+      type: 'folder',
+      key: 'content',
+      children: [
+        { name: 'about', type: 'folder', children: [
+          { name: 'index.md', type: 'file' }
+        ]},
+        { name: 'jobs', type: 'folder', children: [
+          { name: 'SEBI', type: 'folder', children: [
+            { name: 'index.md', type: 'file' }
+          ]},
+          { name: 'DEN', type: 'folder', children: [
+            { name: 'index.md', type: 'file' }
+          ]}
+        ]},
+        { name: 'projects', type: 'folder' }
+      ]
+    },
+    {
+      name: 'src',
+      type: 'folder',
+      key: 'src',
+      children: [
+        { name: 'components', type: 'folder', key: 'components', children: [
+          { name: 'head.js', type: 'file' },
+          { name: 'layout.js', type: 'file' },
+          { name: 'loader.js', type: 'file' },
+          { name: 'nav.js', type: 'file' },
+          { name: 'hero.js', type: 'file' },
+          { name: 'about.js', type: 'file' },
+          { name: 'jobs.js', type: 'file' },
+          { name: 'contact.js', type: 'file' },
+          { name: 'footer.js', type: 'file' }
+        ]},
+        { name: 'styles', type: 'folder', key: 'styles', children: [
+          { name: 'GlobalStyle.js', type: 'file' },
+          { name: 'theme.js', type: 'file' },
+          { name: 'mixins.js', type: 'file' },
+          { name: 'variables.js', type: 'file' }
+        ]},
+        { name: 'images', type: 'folder', children: [
+          { name: 'logo.png', type: 'file' },
+          { name: 'demo.png', type: 'file' }
+        ]},
+        { name: 'pages', type: 'folder', children: [
+          { name: 'index.js', type: 'file' },
+          { name: '404.js', type: 'file' }
+        ]}
+      ]
+    },
+    {
+      name: 'static',
+      type: 'folder',
+      key: 'static',
+      children: [
+        { name: 'resume.pdf', type: 'file' },
+        { name: 'og.png', type: 'file' },
+        { name: 'favicon.ico', type: 'file' }
+      ]
+    },
+    { name: 'gatsby-config.js', type: 'file' },
+    { name: 'gatsby-node.js', type: 'file' },
+    { name: 'gatsby-browser.js', type: 'file' },
+    { name: 'package.json', type: 'file' },
+    { name: 'README.md', type: 'file' },
+    { name: '.gitignore', type: 'file' }
+  ];
+
+  const renderTreeItem = (item, level = 0) => {
+    if (item.type === 'folder') {
+      const isExpanded = expandedFolders[item.key];
+      return (
+        <div key={item.name} style={{ marginLeft: `${level * 20}px` }}>
+          <div
+            onClick={() => item.key && toggleFolder(item.key)}
+            className="flex items-center gap-2 py-1 cursor-pointer hover:bg-gray-800 px-2 rounded"
+          >
+            {item.key ? (
+              isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />
+            ) : (
+              <Folder size={16} className="text-yellow-500" />
+            )}
+            <Folder size={16} className="text-yellow-500" />
+            <span className="font-medium">{item.name}</span>
+          </div>
+          {isExpanded && item.children && (
+            <div>
+              {item.children.map(child => renderTreeItem(child, level + 1))}
+            </div>
+          )}
+        </div>
+      );
+    }
+    return (
+      <div key={item.name} style={{ marginLeft: `${level * 20}px` }} className="flex items-center gap-2 py-1 px-2">
+        <FileText size={16} className="text-blue-400" />
+        <span className="text-gray-300">{item.name}</span>
+      </div>
+    );
+  };
+
+  const codeBlocks = {
+    packageJson: `{
+  "name": "shivam-portfolio",
+  "description": "Shivam Shukla's Personal Portfolio - Netflix Theme",
+  "version": "1.0.0",
+  "author": "Shivam Shukla <info.shivam9819@gmail.com>",
+  "dependencies": {
+    "gatsby": "^5.12.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "gatsby-plugin-manifest": "^5.12.0",
+    "gatsby-transformer-remark": "^6.12.0",
+    "gatsby-source-filesystem": "^5.12.0"
+  },
+  "scripts": {
+    "build": "gatsby build",
+    "develop": "gatsby develop",
+    "format": "prettier --write \\"**/*.{js,jsx,json,md}\\"",
+    "start": "npm run develop",
+    "serve": "gatsby serve",
+    "clean": "gatsby clean"
+  }
+}`,
+
+    theme: `// Netflix Color Theme
+const theme = {
+  colors: {
+    darkest: '#141414',      // Netflix Black
+    dark: '#1a1a1a',         // Dark Gray
+    medium: '#2f2f2f',       // Medium Gray
+    slate: '#808080',        // Slate
+    lightSlate: '#b3b3b3',   // Light Slate
+    lightestSlate: '#e5e5e5', // Lightest Slate
+    white: '#ffffff',        // White
+    netflix: '#E50914',      // Netflix Red
+  },
+
+  fonts: {
+    primary: 'Netflix Sans, Helvetica Neue, Segoe UI, sans-serif',
+    mono: 'SF Mono, Fira Code, Courier, monospace',
+  },
+
+  fontSizes: {
+    xs: '12px',
+    sm: '14px',
+    md: '16px',
+    lg: '18px',
+    xl: '20px',
+    xxl: '22px',
+    heading: '32px',
+  },
+
+  easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
+  transition: 'all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1)',
+};
+
+export default theme;`,
+
+    globalCSS: `/* src/styles/global.css */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --color-darkest: #141414;
+  --color-dark: #1a1a1a;
+  --color-medium: #2f2f2f;
+  --color-slate: #808080;
+  --color-light-slate: #b3b3b3;
+  --color-lightest-slate: #e5e5e5;
+  --color-white: #ffffff;
+  --color-netflix: #E50914;
+  
+  --font-primary: Netflix Sans, Helvetica Neue, Segoe UI, sans-serif;
+  --font-mono: SF Mono, Fira Code, Courier, monospace;
+  
+  --transition: all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-darkest);
+  color: var(--color-lightest-slate);
+  font-family: var(--font-primary);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+::selection {
+  background-color: var(--color-netflix);
+  color: var(--color-white);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 10px 0;
+  font-weight: 600;
+  color: var(--color-lightest-slate);
+  line-height: 1.1;
+}
+
+a {
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+  transition: var(--transition);
+}
+
+a:hover,
+a:focus {
+  color: var(--color-netflix);
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 150px;
+}
+
+@media (max-width: 1080px) {
+  .container {
+    padding: 0 100px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 50px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 25px;
+  }
+}`,
+
+    loader: `import React, { useState, useEffect } from 'react';
+import './loader.css';
+
+const Loader = ({ finishLoading }) => {
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsVisible(false);
+      setTimeout(finishLoading, 300);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [finishLoading]);
+
+  return (
+    <div className={\`loader-container \${isVisible ? 'visible' : 'hidden'}\`}>
+      <div className="loader-logo">S</div>
+    </div>
+  );
+};
+
+export default Loader;`,
+
+    loaderCSS: `/* src/components/loader.css */
+
+.loader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #141414;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99;
+  transition: opacity 0.3s ease-out;
+}
+
+.loader-container.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.loader-container.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-logo {
+  font-size: 80px;
+  font-weight: bold;
+  color: #E50914;
+  font-family: 'Netflix Sans', Arial, sans-serif;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { 
+    opacity: 1; 
+    transform: scale(1); 
+  }
+  50% { 
+    opacity: 0.7; 
+    transform: scale(1.05); 
+  }
+}`,
+
+    hero: `import React from 'react';
+import './hero.css';
+
+const Hero = () => {
+  return (
+    <section className="hero-container">
+      <h1 className="hero-greeting">Hi, my name is</h1>
+      <h2 className="hero-name">Shivam Shukla.</h2>
+      <h3 className="hero-title">Administrative & Facilities Professional</h3>
+      <p className="hero-description">
+        I'm an experienced administrative professional specializing in facilities management, 
+        vendor coordination, and operational excellence. Currently working at SEBI Bhavan, 
+        Mumbai, managing protocol, security, and housekeeping operations.
+      </p>
+      <a href="/resume.pdf" target="_blank" className="hero-button">
+        View My Resume
+      </a>
+    </section>
+  );
+};
+
+export default Hero;`,
+
+    heroCSS: `/* src/components/hero.css */
+
+.hero-container {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.hero-greeting {
+  margin: 0 0 30px 4px;
+  color: var(--color-netflix);
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 5vw, 16px);
+  font-weight: 400;
+}
+
+.hero-name {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 80px);
+}
+
+.hero-title {
+  margin-top: 10px;
+  color: var(--color-slate);
+  line-height: 0.9;
+  font-size: clamp(40px, 8vw, 80px);
+}
+
+.hero-description {
+  margin: 20px 0 0;
+  max-width: 540px;
+}
+
+.hero-button {
+  color: var(--color-netflix);
+  background-color: transparent;
+  border: 1px solid var(--color-netflix);
+  border-radius: 4px;
+  padding: 1.25rem 1.75rem;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  line-height: 1;
+  text-decoration: none;
+  margin-top: 50px;
+  transition: var(--transition);
+}
+
+.hero-button:hover {
+  background-color: rgba(229, 9, 20, 0.1);
+}`,
+
+    aboutMd: `---
+title: 'About Me'
+avatar: './me.jpg'
+skills:
+  - Office Administration
+  - Facilities Management
+  - Vendor Management
+  - Housekeeping Operations
+  - Security Coordination
+  - MS Office Suite
+  - Budget Management
+  - Protocol Management
+  - MIS Reporting
+  - Power BI
+---
+
+Hello! I'm Shivam, an administrative and facilities management professional based in Navi Mumbai.
+
+I currently work as an Admin and Facilities Support Executive at **SEBI Bhavan, Mumbai**, where I manage coordination of housekeeping operations, vendor supervision, security protocols, and administrative support for the Protocol and Security Division.
+
+My expertise spans across calendar management, travel planning, meeting coordination, expense reporting, and maintaining compliance with organizational standards in a regulated environment.
+
+Here are some technologies and tools I work with:`,
+
+    sebiJobMd: `---
+date: '2023-02-01'
+title: 'Admin and Facilities Support Executive'
+company: 'SEBI'
+location: 'Mumbai, India'
+range: 'February 2023 - Present'
+url: 'https://www.sebi.gov.in/'
+---
+
+- Managed coordination of internal and external stakeholders for document approvals and departmental communication
+- Coordinated and monitored housekeeping vendors, security staff, and outsourced manpower ensuring high standards
+- Supervised daily housekeeping activities, floor readiness, washroom hygiene, and common area maintenance
+- Processed salaries and managed payroll for Security personnel groups ensuring timely disbursement
+- Managed visitor emails and coordinated visits of dignitaries and VIPs maintaining professionalism
+- Coordinated ticket bookings for air and train travel, optimizing cost-efficiency
+- Maintained inventory and distributed stationery, replenishing stock as needed`,
+
+    gatsbyConfig: `module.exports = {
+  siteMetadata: {
+    title: 'Shivam Shukla',
+    description: 'Administrative & Facilities Management Professional',
+    siteUrl: 'https://yourwebsite.com',
+    image: '/og.png',
+    twitterUsername: '@yourhandle',
+  },
+  plugins: [
+    'gatsby-plugin-react-helmet',
+    {
+      resolve: 'gatsby-source-filesystem',
+      options: {
+        name: 'content',
+        path: \`\${__dirname}/content/\`,
+      },
+    },
+    {
+      resolve: 'gatsby-transformer-remark',
+      options: {
+        plugins: [
+          {
+            resolve: 'gatsby-remark-external-links',
+            options: {
+              target: '_blank',
+              rel: 'nofollow noopener noreferrer',
+            },
+          },
+        ],
+      },
+    },
+    {
+      resolve: 'gatsby-plugin-manifest',
+      options: {
+        name: 'Shivam Shukla',
+        short_name: 'ShivamShukla',
+        start_url: '/',
+        background_color: '#141414',
+        theme_color: '#E50914',
+        display: 'minimal-ui',
+        icon: 'src/images/logo.png',
+      },
+    },
+  ],
+};`,
+
+    gatsbyBrowser: `// gatsby-browser.js
+import './src/styles/global.css';
+
+export const onClientEntry = () => {
+  // Optional: Add any custom client-side initialization
+};`
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white p-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-12 text-center">
+          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-red-600 to-red-400 bg-clip-text text-transparent">
+            Netflix-Themed Portfolio Setup
+          </h1>
+          <p className="text-xl text-gray-400">Complete Gatsby Project Structure for Shivam Shukla</p>
+          <div className="mt-4 inline-block bg-red-600 text-white px-6 py-2 rounded-full text-sm font-semibold">
+            Using Pure CSS (No Styled Components)
+          </div>
+        </div>
+
+        {/* Quick Start */}
+        <div className="bg-gray-800 rounded-lg p-6 mb-8 border border-gray-700">
+          <h2 className="text-2xl font-bold mb-4 text-red-500">🚀 Quick Start</h2>
+          <div className="space-y-3 text-gray-300">
+            <div className="flex items-start gap-3">
+              <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm">1</span>
+              <div>
+                <code className="bg-gray-900 px-3 py-1 rounded text-sm">npm install -g gatsby-cli</code>
+                <p className="text-sm text-gray-400 mt-1">Install Gatsby CLI globally</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm">2</span>
+              <div>
+                <code className="bg-gray-900 px-3 py-1 rounded text-sm">gatsby new shivam-portfolio</code>
+                <p className="text-sm text-gray-400 mt-1">Create new Gatsby project</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm">3</span>
+              <div>
+                <code className="bg-gray-900 px-3 py-1 rounded text-sm">npm install</code>
+                <p className="text-sm text-gray-400 mt-1">Install all dependencies from package.json</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 text-sm">4</span>
+              <div>
+                <code className="bg-gray-900 px-3 py-1 rounded text-sm">npm start</code>
+                <p className="text-sm text-gray-400 mt-1">Start development server at localhost:8000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* File Structure */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-4 text-red-500 flex items-center gap-2">
+              <Folder size={24} />
+              Project Structure
+            </h2>
+            <div className="bg-gray-900 rounded p-4 font-mono text-sm overflow-auto max-h-96">
+              {fileStructure.map(item => renderTreeItem(item))}
+            </div>
+          </div>
+
+          <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <h2 className="text-2xl font-bold mb-4 text-red-500">🎨 Netflix Color Palette</h2>
+            <div className="space-y-3">
+              {[
+                { name: 'Netflix Black', hex: '#141414', var: '--color-darkest' },
+                { name: 'Dark Gray', hex: '#1a1a1a', var: '--color-dark' },
+                { name: 'Medium Gray', hex: '#2f2f2f', var: '--color-medium' },
+                { name: 'Slate', hex: '#808080', var: '--color-slate' },
+                { name: 'Light Slate', hex: '#b3b3b3', var: '--color-light-slate' },
+                { name: 'Netflix Red', hex: '#E50914', var: '--color-netflix' },
+                { name: 'White', hex: '#ffffff', var: '--color-white' }
+              ].map(color => (
+                <div key={color.hex} className="flex items-center gap-3">
+                  <div 
+                    className="w-16 h-12 rounded border border-gray-600"
+                    style={{ backgroundColor: color.hex }}
+                  />
+                  <div>
+                    <div className="font-semibold">{color.name}</div>
+                    <div className="text-sm text-gray-400 font-mono">{color.hex}</div>
+                    <div className="text-xs text-gray-500">{color.var}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Code Examples */}
+        <div className="space-y-6">
+          <CodeBlock title="package.json" code={codeBlocks.packageJson} language="json" />
+          <CodeBlock title="src/styles/global.css - Netflix Theme with CSS Variables" code={codeBlocks.globalCSS} language="css" />
+          <CodeBlock title="gatsby-browser.js - Import Global CSS" code={codeBlocks.gatsbyBrowser} language="javascript" />
+          <CodeBlock title="src/components/loader.js - Welcome Animation Component" code={codeBlocks.loader} language="javascript" />
+          <CodeBlock title="src/components/loader.css - Loader Styles" code={codeBlocks.loaderCSS} language="css" />
+          <CodeBlock title="src/components/hero.js - Hero Section Component" code={codeBlocks.hero} language="javascript" />
+          <CodeBlock title="src/components/hero.css - Hero Styles" code={codeBlocks.heroCSS} language="css" />
+          <CodeBlock title="content/about/index.md" code={codeBlocks.aboutMd} language="markdown" />
+          <CodeBlock title="content/jobs/SEBI/index.md" code={codeBlocks.sebiJobMd} language="markdown" />
+          <CodeBlock title="gatsby-config.js" code={codeBlocks.gatsbyConfig} language="javascript" />
+        </div>
+
+        {/* Deployment Instructions */}
+        <div className="bg-gray-800 rounded-lg p-6 mt-8 border border-gray-700">
+          <h2 className="text-2xl font-bold mb-4 text-red-500">📦 Deployment to GitHub Pages</h2>
+          <div className="space-y-4 text-gray-300">
+            <p>1. Install gh-pages: <code className="bg-gray-900 px-2 py-1 rounded">npm install gh-pages --save-dev</code></p>
+            <p>2. Add to package.json scripts:</p>
+            <pre className="bg-gray-900 p-4 rounded overflow-auto">
+{`"deploy": "gatsby build && gh-pages -d public -b master"`}
+            </pre>
+            <p>3. Deploy: <code className="bg-gray-900 px-2 py-1 rounded">npm run deploy</code></p>
+            <p className="text-sm text-gray-400 mt-4">Your site will be live at: https://[your-username].github.io</p>
+          </div>
+        </div>
+
+        {/* Key Features */}
+        <div className="bg-gray-800 rounded-lg p-6 mt-8 border border-gray-700">
+          <h2 className="text-2xl font-bold mb-4 text-red-500">✨ Key Features</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              'Netflix-inspired red and black color scheme',
+              'Smooth loader animation with "S" logo',
+              'Pure CSS with CSS Variables (no styled-components)',
+              'Responsive design for all devices',
+              'Markdown-based content management',
+              'Optimized for performance',
+              'SEO friendly with meta tags',
+              'Easy content updates'
+            ].map((feature, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-red-600 rounded-full"></div>
+                <span>{feature}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Important Notes */}
+        <div className="bg-gradient-to-r from-red-900/20 to-red-800/20 border border-red-700 rounded-lg p-6 mt-8">
+          <h3 className="text-xl font-bold mb-3 text-red-400">💡 Important Notes</h3>
+          <ul className="space-y-2 text-gray-300">
+            <li className="flex items-start gap-2">
+              <span className="text-red-500 mt-1">•</span>
+              <span>This version uses <strong>pure CSS</strong> instead of styled-components for better compatibility</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-red-500 mt-1">•</span>
+              <span>CSS Variables are defined in <code className="bg-gray-800 px-2 py-0.5 rounded text-sm">global.css</code> for easy theme customization</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-red-500 mt-1">•</span>
+              <span>Each component has its own CSS file (e.g., <code className="bg-gray-800 px-2 py-0.5 rounded text-sm">hero.css</code>, <code className="bg-gray-800 px-2 py-0.5 rounded text-sm">loader.css</code>)</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-red-500 mt-1">•</span>
+              <span>Import global.css in <code className="bg-gray-800 px-2 py-0.5 rounded text-sm">gatsby-browser.js</code> to apply styles site-wide</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CodeBlock = ({ title, code, language }) => {
+  const [copied, setCopied] = useState(false);
+
+  const copyCode = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="flex items-center justify-between bg-gray-900 px-4 py-3 border-b border-gray-700">
+        <div className="flex items-center gap-2">
+          <Code size={18} className="text-red-500" />
+          <span className="font-semibold">{title}</span>
+          <span className="text-xs bg-gray-700 px-2 py-1 rounded">{language}</span>
+        </div>
+        <button
+          onClick={copyCode}
+          className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm transition-colors"
+        >
+          {copied ? 'Copied!' : 'Copy'}
+        </button>
+      </div>
+      <pre className="p-4 overflow-auto max-h-96 text-sm">
+        <code className="text-gray-300">{code}</code>
+      </pre>
+    </div>
+  );
+};
+
+export default NetflixPortfolioGuide;
